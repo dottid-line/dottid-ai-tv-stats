@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dottid AI — Live Metrics</title>
+
+  <!-- ✅ NEW: load Manrope so the font actually changes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#0b1020;
+      --bg1:#0f1730;
+      --muted:rgba(255,255,255,.72);
+      --muted2:rgba(255,255,255,.55);
+      --line:rgba(255,255,255,.10);
+      --shadow: 0 14px 32px rgba(0,0,0,.40);
+
+      --green:#34d399;
+      --gold:#fbbf24;
+      --blue:#93c5fd;
+
+      /* Tile gradient bases (muted to match target mock) */
+      --igA:#b0156a; --igB:#e24a3c;
+      --ttA:#0f6f8e; --ttB:#1bb8b2;
+      --ytA:#d11f2a; --ytB:#7f1d2d;
+      --fbA:#2447a8; --fbB:#132a66;
+
+      --sbA:#1c9a63; --sbB:#2fb981;
+      --revA:#f2b33b; --revB:#b8851a;
+
+      /* ✅ unified corner radii (closer to desired: less rounded) */
+      --rFrame:10px;
+      --rCard:10px;
+      --rPill:10px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Manrope, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:#fff;
+      background: radial-gradient(1200px 700px at 20% 0%, rgba(99,102,241,.18), transparent 60%),
+                  radial-gradient(1000px 650px at 90% 10%, rgba(59,130,246,.18), transparent 55%),
+                  linear-gradient(180deg, var(--bg0), var(--bg1));
+      height:100vh;
+      overflow:hidden;
+    }
+
+    /* TV-like framing + vignette */
+    .screen{
+      height:100vh;
+      padding:18px;
+      background: radial-gradient(1200px 700px at 50% 0%, rgba(255,255,255,.06), transparent 60%);
+    }
+    .screen::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(1400px 800px at 50% 20%, rgba(0,0,0,.15), transparent 55%),
+        radial-gradient(900px 500px at 10% 10%, rgba(0,0,0,.18), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(0,0,0,.18), transparent 55%),
+        radial-gradient(1200px 800px at 50% 100%, rgba(0,0,0,.28), transparent 55%),
+        radial-gradient(1600px 1000px at 50% 50%, rgba(0,0,0,.28), transparent 65%);
+      opacity:.9;
+    }
+
+    .frame{
+      height:calc(100vh - 36px);
+      padding:18px 26px 18px;
+      border-radius:var(--rFrame);
+
+      border:3px solid rgba(0,0,0,.62);
+      background: linear-gradient(180deg, rgba(18,24,46,.55), rgba(8,12,24,.45));
+      box-shadow: 0 40px 110px rgba(0,0,0,.55);
+
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .frame::after{
+      content:"";
+      position:absolute;
+      inset:10px;
+      border-radius:calc(var(--rFrame) - 2px);
+      border:1px solid rgba(255,255,255,.14);
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      padding:4px 2px 10px;
+      border-bottom:1px solid var(--line);
+      position:relative;
+      z-index:1;
+    }
+    .title{
+      font-size:30px;
+      letter-spacing:.1px;
+      font-weight:700;
+    }
+    .updated{
+      font-size:16px;
+      color:rgba(255,255,255,.70);
+    }
+    .updated b{
+      color:#fff;
+      font-size:18px;
+      margin-left:8px;
+      letter-spacing:.2px;
+    }
+
+    /* ---- TV Branding Header (replaces topbar) ---- */
+    .brandHeader{
+      position:relative;
+      z-index:1;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      padding:38px 0 6px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .brandMark{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:22px;
+    }
+
+    .brandDot{
+      width:84px;
+      height:84px;
+      border-radius:999px;
+      background:#1f5eff; /* solid blue dot like desired */
+    }
+
+    .brandName{
+      font-size:130px;
+      font-weight:800;
+      letter-spacing:.2px;
+      line-height:1;
+    }
+
+    .brandUpdated{
+      display:flex;
+      align-items:baseline;
+      justify-content:flex-end;
+      gap:10px;
+      font-size:16px;
+      color:rgba(255,255,255,.70);
+    }
+
+    .brandUpdated b{
+      color:#fff;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:16px;
+      position:relative;
+      z-index:1;
+    }
+
+    .card{
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:var(--rCard);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px rgba(255,255,255,.06);
+      padding:16px 18px;
+      position:relative;
+      overflow:hidden;
+      min-height:168px;
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(6px);
+    }
+
+    .card .row{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding-bottom:4px;
+    }
+
+    /* Top (all-time) cards: left aligned like the target */
+    .topGrid .row{
+      justify-content:flex-start;
+      width:100%;
+    }
+    .topGrid .label{
+      text-align:left;
+    }
+
+    /* Real logo badge */
+    .pill{
+      width:42px;
+      height:42px;
+      border-radius:var(--rPill);
+      display:grid;
+      place-items:center;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.08);
+      box-shadow: 0 10px 22px rgba(0,0,0,.22);
+      flex:0 0 auto;
+      overflow:hidden;
+    }
+    .pill img{
+      width:23px;
+      height:23px;
+      display:block;
+      filter: brightness(0) invert(1);
+      opacity:.95;
+    }
+    .pill svg{ display:block; color:rgba(255,255,255,.95); }
+
+    .label{
+      font-size:21px;
+      font-weight:700;
+      letter-spacing:.1px;
+    }
+
+    /* Row 1 internal formatting to match mock */
+    .divider{
+      height:1px;
+      width:100%;
+      margin:10px 0;
+      opacity:.75;
+      background: linear-gradient(
+        90deg,
+        rgba(255,255,255,0),
+        rgba(255,255,255,.16) 18%,
+        rgba(255,255,255,.10) 50%,
+        rgba(255,255,255,.16) 82%,
+        rgba(255,255,255,0)
+      );
+    }
+
+    .metricCenter{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      width:100%;
+      text-align:center;
+    }
+
+    .big{
+      font-size:58px;
+      font-weight:800;
+      letter-spacing:0;
+      line-height:1;
+      text-align:center;
+    }
+
+    .unit{
+      color:rgba(255,255,255,.88);
+      font-size:18px;
+      font-weight:650;
+      line-height:1.15;
+      text-align:center;
+    }
+
+    .tagCenter{
+      text-align:center;
+      color:rgba(255,255,255,.78);
+      font-size:17px; /* ~30% bigger */
+      font-weight:650;
+      letter-spacing:.1px;
+      width:100%;
+    }
+
+    /* Full-tile gradients with hotspot + grain */
+    .tile{
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px rgba(255,255,255,.06);
+    }
+    .tile::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(520px 220px at 18% 18%, rgba(255,255,255,.16), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.24)),
+        linear-gradient(135deg, var(--a), var(--b));
+      opacity:1;
+    }
+    .tile::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(900px 300px at 70% 15%, rgba(255,255,255,.10), transparent 55%),
+        radial-gradient(700px 240px at 20% 90%, rgba(0,0,0,.20), transparent 60%),
+        repeating-linear-gradient(0deg,
+          rgba(255,255,255,.028) 0px,
+          rgba(255,255,255,.028) 1px,
+          rgba(0,0,0,.00) 2px,
+          rgba(0,0,0,.00) 4px
+        );
+      opacity:.55;
+      mix-blend-mode: overlay;
+    }
+    .tile > *{ position:relative; z-index:1; }
+
+    .ig.tile{ --a: var(--igA); --b: var(--igB); }
+    .tt.tile{ --a: var(--ttA); --b: var(--ttB); }
+    .yt.tile{ --a: var(--ytA); --b: var(--ytB); }
+    .fb.tile{ --a: var(--fbA); --b: var(--fbB); }
+
+    /* Row 2: Views Today (match target: icon left, metric block left-aligned) */
+    .card.small{
+      min-height:96px;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:14px;
+      text-align:left;
+    }
+    .card.small .row{
+      padding:0;
+      justify-content:flex-start;
+    }
+    .card.small .pill{
+      width:40px;
+      height:40px;
+    }
+    .card.small .big{
+      font-size:40px;
+      font-weight:800;
+      line-height:1;
+      text-align:left;
+    }
+    .card.small .unit{
+      margin-top:2px;
+      font-size:14px;
+      font-weight:700;
+      color:rgba(255,255,255,.85);
+      text-align:left;
+    }
+    .smallMetric{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      text-align:left;
+    }
+
+    .wideRow{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:16px;
+      margin-top:0;
+      position:relative;
+      z-index:1;
+    }
+    .wide{
+      min-height:96px;       /* ✅ CHANGED: tighter (less empty space) */
+      padding:14px 16px;     /* ✅ CHANGED: tighter (less empty space) */
+    }
+    .wide .label{ font-size:24px; }
+    .wide .sub{
+      margin-top:4px;        /* ✅ CHANGED: tighter */
+      font-size:16px;
+      color:rgba(255,255,255,.88);
+      font-weight:650;
+    }
+
+    .wideTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+    .wideLeft{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .wideNumber{
+      font-size:52px;
+      font-weight:950;
+      line-height:1;
+    }
+
+    /* Product tiles */
+    .green.tile{ --a: var(--sbA); --b: var(--sbB); }
+    .gold.tile{ --a: var(--revA); --b: var(--revB); }
+
+    /* ✅ NEW: controlled spacer so there isn't a giant awkward gap on TV */
+    .tvSpacer{
+      flex:1;
+      height:auto;
+      max-height:none;
+      min-height:0;
+    }
+
+    .bottombar{
+      padding:14px 14px 8px;
+      border-top:1px solid var(--line);
+      background: rgba(0,0,0,.10);
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:0;
+      position:relative;
+      z-index:1;
+    }
+    .stat{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      align-items:center;
+      justify-content:center;
+      padding:10px 10px;
+    }
+    .stat + .stat{
+      border-left:1px solid rgba(255,255,255,.10);
+    }
+    .stat .num{
+      font-size:52px;
+      font-weight:850;
+      letter-spacing:0;
+      line-height:1;
+    }
+    .stat .txt{
+      color:rgba(255,255,255,.75);
+      font-size:14px;
+      font-weight:650;
+      letter-spacing:.1px;
+    }
+
+    .num.green{color:var(--green)}
+    .num.gold{color:var(--gold)}
+    .num.blue{color:var(--blue)}
+
+    /* TV-safe scaling if needed */
+    @media (max-width: 1200px){
+      .title{font-size:28px}
+      .grid{gap:14px}
+      .card{min-height:150px}
+      .card.small{min-height:92px}
+      .stat .num{font-size:44px}
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div class="frame">
+      <div class="brandHeader">
+        <div class="brandMark" aria-label="Dottid AI">
+          <span class="brandDot" aria-hidden="true"></span>
+          <span class="brandName">Dottid AI</span>
+        </div>
+
+        <div class="brandUpdated">
+          <span class="brandUpdatedLabel">Last updated:</span>
+          <b id="lastUpdated">—</b>
+        </div>
+      </div>
+
+      <!-- Row 1: All-time totals -->
+      <div class="grid topGrid">
+        <div class="card tile ig" id="igAll">
+          <div class="row">
+            <div class="pill" aria-label="Instagram">
+              <img alt="Instagram" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/instagram.svg">
+            </div>
+            <div class="label">Instagram</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="metricCenter">
+            <div class="big" id="igFollowers">—</div>
+            <div class="unit">Followers</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="tagCenter">All-time</div>
+        </div>
+
+        <div class="card tile tt" id="ttAll">
+          <div class="row">
+            <div class="pill" aria-label="TikTok">
+              <img alt="TikTok" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/tiktok.svg">
+            </div>
+            <div class="label">TikTok</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="metricCenter">
+            <div class="big" id="ttFollowers">—</div>
+            <div class="unit">Followers</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="tagCenter">All-time</div>
+        </div>
+
+        <div class="card tile yt" id="ytAll">
+          <div class="row">
+            <div class="pill" aria-label="YouTube">
+              <img alt="YouTube" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/youtube.svg">
+            </div>
+            <div class="label">YouTube</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="metricCenter">
+            <div class="big" id="ytSubs">—</div>
+            <div class="unit">Subscribers</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="tagCenter">All-time</div>
+        </div>
+
+        <div class="card tile fb" id="fbAll">
+          <div class="row">
+            <div class="pill" aria-label="Facebook">
+              <img alt="Facebook" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/facebook.svg">
+            </div>
+            <div class="label">Facebook</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="metricCenter">
+            <div class="big" id="fbFollowers">—</div>
+            <div class="unit">Followers</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="tagCenter">All-time</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Views Today (compact horizontal tiles) -->
+      <div class="grid">
+        <div class="card tile ig small">
+          <div class="row">
+            <div class="pill" aria-label="Instagram">
+              <img alt="Instagram" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/instagram.svg">
+            </div>
+          </div>
+          <div class="smallMetric">
+            <div class="big" id="igViews">—</div>
+            <div class="unit">Views today</div>
+          </div>
+        </div>
+
+        <div class="card tile tt small">
+          <div class="row">
+            <div class="pill" aria-label="TikTok">
+              <img alt="TikTok" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/tiktok.svg">
+            </div>
+          </div>
+          <div class="smallMetric">
+            <div class="big" id="ttViews">—</div>
+            <div class="unit">Views today</div>
+          </div>
+        </div>
+
+        <div class="card tile yt small">
+          <div class="row">
+            <div class="pill" aria-label="YouTube">
+              <img alt="YouTube" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/youtube.svg">
+            </div>
+          </div>
+          <div class="smallMetric">
+            <div class="big" id="ytViews">—</div>
+            <div class="unit">Views today</div>
+          </div>
+        </div>
+
+        <div class="card tile fb small">
+          <div class="row">
+            <div class="pill" aria-label="Facebook">
+              <img alt="Facebook" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/facebook.svg">
+            </div>
+          </div>
+          <div class="smallMetric">
+            <div class="big" id="fbViews">—</div>
+            <div class="unit">Views today</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Product -->
+      <div class="wideRow">
+        <div class="card tile wide green">
+          <div class="wideTop">
+            <div class="wideLeft">
+              <div class="pill" aria-label="Supabase">
+                <img alt="Supabase" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/supabase.svg">
+              </div>
+              <div>
+                <div class="label">New Users Today</div>
+                <div class="sub">Supabase signups</div>
+              </div>
+            </div>
+            <div class="wideNumber" id="newUsers">—</div>
+          </div>
+        </div>
+
+        <div class="card tile wide gold">
+          <div class="wideTop">
+            <div class="wideLeft">
+              <div class="pill" aria-label="Revenue">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v1H6a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 6V6a3 3 0 1 1 6 0v1H9Zm3 4c1.66 0 3 1.12 3 2.5c0 1.1-.86 2.03-2.06 2.35V17h-1.88v-1.15c-.86-.21-1.56-.7-1.56-1.55h1.75c0 .35.33.6.75.6c.46 0 .81-.25.81-.6c0-.38-.38-.55-1.08-.74c-1.28-.34-2.2-.83-2.2-2.06c0-1.09.87-1.9 2.13-2.17V8.5h1.88v1.04c.96.2 1.69.78 1.69 1.67h-1.69c0-.33-.28-.58-.69-.58c-.39 0-.68.22-.68.53c0 .33.35.48 1.15.7c1.31.37 2.13.9 2.13 2.12c0 1.1-.83 1.95-2.03 2.24V17h-1.88v-1.03c-1.08-.2-1.88-.8-1.88-1.74h1.74c0 .38.36.67.88.67c.49 0 .88-.27.88-.66c0-.44-.43-.62-1.22-.83c-1.26-.33-2.06-.82-2.06-1.98c0-1.05.77-1.84 2.06-2.12V8.5h1.88V9.6Z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="label">Revenue Today</div>
+                <div class="sub">Captured payments</div>
+              </div>
+            </div>
+            <div class="wideNumber" id="revenueToday">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tvSpacer"></div>
+
+      <!-- Bottom totals -->
+      <div class="bottombar">
+        <div class="stat">
+          <div class="num green" id="totalViews">—</div>
+          <div class="txt">Total Views Today</div>
+        </div>
+        <div class="stat">
+          <div class="num gold" id="totalUnderwrites">—</div>
+          <div class="txt">Total Underwrites Today</div>
+        </div>
+        <div class="stat">
+          <div class="num blue" id="totalNewUsers">—</div>
+          <div class="txt">New Paid Members Today</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DASH_TOKEN = "8f29dj29dj29dj29dj29d92jd92jd9a3k2l1m0n9p8q7r6s5t4u3v2w1x0";
+    const METRICS_URL = "https://dottid-backend.onrender.com/metrics.json";
+    const REFRESH_MS = 60000;
+
+    const fmtInt = (n) => {
+      if (n === null || n === undefined || n === "") return "—";
+      const num = Number(n);
+      return Number.isFinite(num) ? num.toLocaleString("en-US") : "—";
+    };
+
+    const fmtMoney = (n) => {
+      if (n === null || n === undefined || n === "") return "—";
+      const num = Number(n);
+      return Number.isFinite(num)
+        ? num.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
+        : "—";
+    };
+
+    function render(data){
+      document.getElementById("lastUpdated").textContent = data.updated_at_et;
+
+      document.getElementById("igFollowers").textContent = fmtInt(data.instagram.followers);
+      document.getElementById("ttFollowers").textContent = fmtInt(data.tiktok.followers);
+      document.getElementById("ytSubs").textContent      = fmtInt(data.youtube.subscribers);
+      document.getElementById("fbFollowers").textContent = fmtInt(data.facebook.followers);
+
+      document.getElementById("igViews").textContent = fmtInt(data.instagram.views_today);
+      document.getElementById("ttViews").textContent = fmtInt(data.tiktok.views_today);
+      document.getElementById("ytViews").textContent = fmtInt(data.youtube.views_today);
+      document.getElementById("fbViews").textContent = fmtInt(data.facebook.views_today);
+
+      document.getElementById("newUsers").textContent = fmtInt(data.product.new_users_today);
+      document.getElementById("revenueToday").textContent = fmtMoney(data.product.revenue_today);
+
+      const vIG = data?.instagram?.views_today;
+      const vTT = data?.tiktok?.views_today;
+      const vYT = data?.youtube?.views_today;
+      const vFB = data?.facebook?.views_today;
+
+      const toNumOrNull = (v) => {
+        if (v === null || v === undefined) return null;
+        if (v === "" || v === "—") return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : null;
+      };
+
+      const nums = [vIG, vTT, vYT, vFB].map(toNumOrNull);
+      const allValid = nums.every((n) => n !== null);
+
+      document.getElementById("totalViews").textContent =
+        allValid ? fmtInt(nums.reduce((a,b) => a + b, 0)) : "—";
+
+      document.getElementById("totalUnderwrites").textContent = fmtInt(data.product.underwrites_today);
+      document.getElementById("totalNewUsers").textContent = fmtInt(data.product.new_paid_members_today);
+    }
+
+    async function loadMetrics(){
+      try{
+        // ✅ CHANGED: pass the dashboard token via header (matches backend auth)
+        // ✅ CHANGED: removed ?token=... from the URL
+        const res = await fetch(`${METRICS_URL}?t=${Date.now()}`, {
+          cache: "no-store",
+          headers: {
+            "x-dash-token": DASH_TOKEN
+          }
+        });
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+      }catch(err){
+        console.error("Failed to load metrics.json:", err);
+      }
+    }
+
+    loadMetrics();
+    setInterval(loadMetrics, REFRESH_MS);
+  </script>
+</body>
+</html>
