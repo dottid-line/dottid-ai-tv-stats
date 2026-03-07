@@ -39,21 +39,30 @@
     }
 
     *{box-sizing:border-box}
-    body{
+
+    html, body{
       margin:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+    }
+
+    body{
       font-family: Manrope, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       color:#fff;
       background: radial-gradient(1200px 700px at 20% 0%, rgba(99,102,241,.18), transparent 60%),
                   radial-gradient(1000px 650px at 90% 10%, rgba(59,130,246,.18), transparent 55%),
                   linear-gradient(180deg, var(--bg0), var(--bg1));
-      height:100vh;
-      overflow:hidden;
     }
 
     /* TV-like framing + vignette */
     .screen{
-      height:100vh;
-      padding:18px;
+      width:100vw;
+      height:100dvh;
+      overflow:hidden;
+      display:grid;
+      place-items:center;
+      padding:0;
       background: radial-gradient(1200px 700px at 50% 0%, rgba(255,255,255,.06), transparent 60%);
     }
     .screen::before{
@@ -70,8 +79,17 @@
       opacity:.9;
     }
 
+    .scale-shell{
+      width:1920px;
+      height:1080px;
+      transform-origin:center center;
+      will-change:transform;
+      display:flex;
+    }
+
     .frame{
-      height:calc(100vh - 36px);
+      width:100%;
+      height:100%;
       padding:18px 26px 18px;
       border-radius:var(--rFrame);
 
@@ -146,7 +164,7 @@
     }
 
     .brandName{
-      font-size:130px;
+      font-size:96px;
       font-weight:800;
       letter-spacing:.2px;
       line-height:1;
@@ -182,7 +200,7 @@
       padding:16px 18px;
       position:relative;
       overflow:hidden;
-      min-height:168px;
+      min-height:150px;
       background: rgba(255,255,255,.03);
       backdrop-filter: blur(6px);
     }
@@ -226,7 +244,7 @@
     .pill svg{ display:block; color:rgba(255,255,255,.95); }
 
     .label{
-      font-size:21px;
+      font-size:19px;
       font-weight:700;
       letter-spacing:.1px;
     }
@@ -258,7 +276,7 @@
     }
 
     .big{
-      font-size:58px;
+      font-size:52px;
       font-weight:800;
       letter-spacing:0;
       line-height:1;
@@ -401,14 +419,6 @@
     .green.tile{ --a: var(--sbA); --b: var(--sbB); }
     .gold.tile{ --a: var(--revA); --b: var(--revB); }
 
-    /* ✅ NEW: controlled spacer so there isn't a giant awkward gap on TV */
-    .tvSpacer{
-      flex:1;
-      height:auto;
-      max-height:none;
-      min-height:0;
-    }
-
     .bottombar{
       padding:14px 14px 8px;
       border-top:1px solid var(--line);
@@ -459,203 +469,203 @@
 </head>
 <body>
   <div class="screen">
-    <div class="frame">
-      <div class="brandHeader">
-        <div class="brandMark" aria-label="Dottid AI">
-          <span class="brandDot" aria-hidden="true"></span>
-          <span class="brandName">Dottid AI</span>
-        </div>
-
-        <div class="brandUpdated">
-          <span class="brandUpdatedLabel">Last updated:</span>
-          <b id="lastUpdated">—</b>
-        </div>
-      </div>
-
-      <!-- Row 1: All-time totals -->
-      <div class="grid topGrid">
-        <div class="card tile ig" id="igAll">
-          <div class="row">
-            <div class="pill" aria-label="Instagram">
-              <img alt="Instagram" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/instagram.svg">
-            </div>
-            <div class="label">Instagram</div>
+    <div class="scale-shell" id="scaleShell">
+      <div class="frame">
+        <div class="brandHeader">
+          <div class="brandMark" aria-label="Dottid AI">
+            <span class="brandDot" aria-hidden="true"></span>
+            <span class="brandName">Dottid AI</span>
           </div>
 
-          <div class="divider"></div>
-
-          <div class="metricCenter">
-            <div class="big" id="igFollowers">—</div>
-            <div class="unit">Followers</div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="tagCenter">All-time</div>
-        </div>
-
-        <div class="card tile tt" id="ttAll">
-          <div class="row">
-            <div class="pill" aria-label="TikTok">
-              <img alt="TikTok" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/tiktok.svg">
-            </div>
-            <div class="label">TikTok</div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="metricCenter">
-            <div class="big" id="ttFollowers">—</div>
-            <div class="unit">Followers</div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="tagCenter">All-time</div>
-        </div>
-
-        <div class="card tile yt" id="ytAll">
-          <div class="row">
-            <div class="pill" aria-label="YouTube">
-              <img alt="YouTube" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/youtube.svg">
-            </div>
-            <div class="label">YouTube</div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="metricCenter">
-            <div class="big" id="ytSubs">—</div>
-            <div class="unit">Subscribers</div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="tagCenter">All-time</div>
-        </div>
-
-        <div class="card tile fb" id="fbAll">
-          <div class="row">
-            <div class="pill" aria-label="Facebook">
-              <img alt="Facebook" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/facebook.svg">
-            </div>
-            <div class="label">Facebook</div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="metricCenter">
-            <div class="big" id="fbFollowers">—</div>
-            <div class="unit">Followers</div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="tagCenter">All-time</div>
-        </div>
-      </div>
-
-      <!-- Row 2: Views Today (compact horizontal tiles) -->
-      <div class="grid">
-        <div class="card tile ig small">
-          <div class="row">
-            <div class="pill" aria-label="Instagram">
-              <img alt="Instagram" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/instagram.svg">
-            </div>
-          </div>
-          <div class="smallMetric">
-            <div class="big" id="igViews">—</div>
-            <div class="unit">Views today</div>
+          <div class="brandUpdated">
+            <span class="brandUpdatedLabel">Last updated:</span>
+            <b id="lastUpdated">—</b>
           </div>
         </div>
 
-        <div class="card tile tt small">
-          <div class="row">
-            <div class="pill" aria-label="TikTok">
-              <img alt="TikTok" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/tiktok.svg">
-            </div>
-          </div>
-          <div class="smallMetric">
-            <div class="big" id="ttViews">—</div>
-            <div class="unit">Views today</div>
-          </div>
-        </div>
-
-        <div class="card tile yt small">
-          <div class="row">
-            <div class="pill" aria-label="YouTube">
-              <img alt="YouTube" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/youtube.svg">
-            </div>
-          </div>
-          <div class="smallMetric">
-            <div class="big" id="ytViews">—</div>
-            <div class="unit">Views today</div>
-          </div>
-        </div>
-
-        <div class="card tile fb small">
-          <div class="row">
-            <div class="pill" aria-label="Facebook">
-              <img alt="Facebook" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/facebook.svg">
-            </div>
-          </div>
-          <div class="smallMetric">
-            <div class="big" id="fbViews">—</div>
-            <div class="unit">Views today</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 3: Product -->
-      <div class="wideRow">
-        <div class="card tile wide green">
-          <div class="wideTop">
-            <div class="wideLeft">
-              <div class="pill" aria-label="Supabase">
-                <img alt="Supabase" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/supabase.svg">
+        <!-- Row 1: All-time totals -->
+        <div class="grid topGrid">
+          <div class="card tile ig" id="igAll">
+            <div class="row">
+              <div class="pill" aria-label="Instagram">
+                <img alt="Instagram" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/instagram.svg">
               </div>
-              <div>
-                <div class="label">New Users Today</div>
-                <div class="sub">Supabase signups</div>
+              <div class="label">Instagram</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="metricCenter">
+              <div class="big" id="igFollowers">—</div>
+              <div class="unit">Followers</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="tagCenter">All-time</div>
+          </div>
+
+          <div class="card tile tt" id="ttAll">
+            <div class="row">
+              <div class="pill" aria-label="TikTok">
+                <img alt="TikTok" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/tiktok.svg">
+              </div>
+              <div class="label">TikTok</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="metricCenter">
+              <div class="big" id="ttFollowers">—</div>
+              <div class="unit">Followers</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="tagCenter">All-time</div>
+          </div>
+
+          <div class="card tile yt" id="ytAll">
+            <div class="row">
+              <div class="pill" aria-label="YouTube">
+                <img alt="YouTube" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/youtube.svg">
+              </div>
+              <div class="label">YouTube</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="metricCenter">
+              <div class="big" id="ytSubs">—</div>
+              <div class="unit">Subscribers</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="tagCenter">All-time</div>
+          </div>
+
+          <div class="card tile fb" id="fbAll">
+            <div class="row">
+              <div class="pill" aria-label="Facebook">
+                <img alt="Facebook" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/facebook.svg">
+              </div>
+              <div class="label">Facebook</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="metricCenter">
+              <div class="big" id="fbFollowers">—</div>
+              <div class="unit">Followers</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="tagCenter">All-time</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Views Today (compact horizontal tiles) -->
+        <div class="grid">
+          <div class="card tile ig small">
+            <div class="row">
+              <div class="pill" aria-label="Instagram">
+                <img alt="Instagram" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/instagram.svg">
               </div>
             </div>
-            <div class="wideNumber" id="newUsers">—</div>
+            <div class="smallMetric">
+              <div class="big" id="igViews">—</div>
+              <div class="unit">Views today</div>
+            </div>
           </div>
-        </div>
 
-        <div class="card tile wide gold">
-          <div class="wideTop">
-            <div class="wideLeft">
-              <div class="pill" aria-label="Revenue">
-                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v1H6a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 6V6a3 3 0 1 1 6 0v1H9Zm3 4c1.66 0 3 1.12 3 2.5c0 1.1-.86 2.03-2.06 2.35V17h-1.88v-1.15c-.86-.21-1.56-.7-1.56-1.55h1.75c0 .35.33.6.75.6c.46 0 .81-.25.81-.6c0-.38-.38-.55-1.08-.74c-1.28-.34-2.2-.83-2.2-2.06c0-1.09.87-1.9 2.13-2.17V8.5h1.88v1.04c.96.2 1.69.78 1.69 1.67h-1.69c0-.33-.28-.58-.69-.58c-.39 0-.68.22-.68.53c0 .33.35.48 1.15.7c1.31.37 2.13.9 2.13 2.12c0 1.1-.83 1.95-2.03 2.24V17h-1.88v-1.03c-1.08-.2-1.88-.8-1.88-1.74h1.74c0 .38.36.67.88.67c.49 0 .88-.27.88-.66c0-.44-.43-.62-1.22-.83c-1.26-.33-2.06-.82-2.06-1.98c0-1.05.77-1.84 2.06-2.12V8.5h1.88V9.6Z"/>
-                </svg>
-              </div>
-              <div>
-                <div class="label">Revenue Today</div>
-                <div class="sub">Captured payments</div>
+          <div class="card tile tt small">
+            <div class="row">
+              <div class="pill" aria-label="TikTok">
+                <img alt="TikTok" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/tiktok.svg">
               </div>
             </div>
-            <div class="wideNumber" id="revenueToday">—</div>
+            <div class="smallMetric">
+              <div class="big" id="ttViews">—</div>
+              <div class="unit">Views today</div>
+            </div>
+          </div>
+
+          <div class="card tile yt small">
+            <div class="row">
+              <div class="pill" aria-label="YouTube">
+                <img alt="YouTube" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/youtube.svg">
+              </div>
+            </div>
+            <div class="smallMetric">
+              <div class="big" id="ytViews">—</div>
+              <div class="unit">Views today</div>
+            </div>
+          </div>
+
+          <div class="card tile fb small">
+            <div class="row">
+              <div class="pill" aria-label="Facebook">
+                <img alt="Facebook" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/facebook.svg">
+              </div>
+            </div>
+            <div class="smallMetric">
+              <div class="big" id="fbViews">—</div>
+              <div class="unit">Views today</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="tvSpacer"></div>
+        <!-- Row 3: Product -->
+        <div class="wideRow">
+          <div class="card tile wide green">
+            <div class="wideTop">
+              <div class="wideLeft">
+                <div class="pill" aria-label="Supabase">
+                  <img alt="Supabase" src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/supabase.svg">
+                </div>
+                <div>
+                  <div class="label">New Users Today</div>
+                  <div class="sub">Supabase signups</div>
+                </div>
+              </div>
+              <div class="wideNumber" id="newUsers">—</div>
+            </div>
+          </div>
 
-      <!-- Bottom totals -->
-      <div class="bottombar">
-        <div class="stat">
-          <div class="num green" id="totalViews">—</div>
-          <div class="txt">Total Views Today</div>
+          <div class="card tile wide gold">
+            <div class="wideTop">
+              <div class="wideLeft">
+                <div class="pill" aria-label="Revenue">
+                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v1H6a2 2 0 0 0-2 2v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 6V6a3 3 0 1 1 6 0v1H9Zm3 4c1.66 0 3 1.12 3 2.5c0 1.1-.86 2.03-2.06 2.35V17h-1.88v-1.15c-.86-.21-1.56-.7-1.56-1.55h1.75c0 .35.33.6.75.6c.46 0 .81-.25.81-.6c0-.38-.38-.55-1.08-.74c-1.28-.34-2.2-.83-2.2-2.06c0-1.09.87-1.9 2.13-2.17V8.5h1.88v1.04c.96.2 1.69.78 1.69 1.67h-1.69c0-.33-.28-.58-.69-.58c-.39 0-.68.22-.68.53c0 .33.35.48 1.15.7c1.31.37 2.13.9 2.13 2.12c0 1.1-.83 1.95-2.03 2.24V17h-1.88v-1.03c-1.08-.2-1.88-.8-1.88-1.74h1.74c0 .38.36.67.88.67c.49 0 .88-.27.88-.66c0-.44-.43-.62-1.22-.83c-1.26-.33-2.06-.82-2.06-1.98c0-1.05.77-1.84 2.06-2.12V8.5h1.88V9.6Z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="label">Revenue Today</div>
+                  <div class="sub">Captured payments</div>
+                </div>
+              </div>
+              <div class="wideNumber" id="revenueToday">—</div>
+            </div>
+          </div>
         </div>
-        <div class="stat">
-          <div class="num gold" id="totalUnderwrites">—</div>
-          <div class="txt">Total Underwrites Today</div>
-        </div>
-        <div class="stat">
-          <div class="num blue" id="totalNewUsers">—</div>
-          <div class="txt">New Paid Members Today</div>
+
+        <!-- Bottom totals -->
+        <div class="bottombar">
+          <div class="stat">
+            <div class="num green" id="totalViews">—</div>
+            <div class="txt">Total Views Today</div>
+          </div>
+          <div class="stat">
+            <div class="num gold" id="totalUnderwrites">—</div>
+            <div class="txt">Total Underwrites Today</div>
+          </div>
+          <div class="stat">
+            <div class="num blue" id="totalNewUsers">—</div>
+            <div class="txt">New Paid Members Today</div>
+          </div>
         </div>
       </div>
     </div>
@@ -736,8 +746,23 @@
       }
     }
 
+    function fitDashboard(){
+      const shell = document.getElementById("scaleShell");
+      const DESIGN_W = 1920;
+      const DESIGN_H = 1080;
+
+      const availW = window.innerWidth;
+      const availH = window.innerHeight;
+
+      const scale = Math.min(availW / DESIGN_W, availH / DESIGN_H);
+      shell.style.transform = `scale(${scale})`;
+    }
+
     loadMetrics();
+    fitDashboard();
     setInterval(loadMetrics, REFRESH_MS);
+    window.addEventListener("resize", fitDashboard);
+    window.addEventListener("orientationchange", fitDashboard);
   </script>
 </body>
 </html>
