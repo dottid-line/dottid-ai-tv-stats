@@ -57,11 +57,10 @@
 
     /* TV-like framing + vignette */
     .screen{
+      position:relative;
       width:100vw;
       height:100dvh;
       overflow:hidden;
-      display:grid;
-      place-items:center;
       padding:0;
       background: radial-gradient(1200px 700px at 50% 0%, rgba(255,255,255,.06), transparent 60%);
     }
@@ -80,6 +79,9 @@
     }
 
     .scale-shell{
+      position:absolute;
+      left:50%;
+      top:50%;
       width:1920px;
       height:1080px;
       transform-origin:center center;
@@ -755,7 +757,7 @@
       const availH = window.innerHeight;
 
       const scale = Math.min(availW / DESIGN_W, availH / DESIGN_H);
-      shell.style.transform = `scale(${scale})`;
+      shell.style.transform = `translate(-50%, -50%) scale(${scale})`;
     }
 
     loadMetrics();
